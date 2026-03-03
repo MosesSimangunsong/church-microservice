@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  # 1. API Gateway
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "3000:3000"
+    networks:
+      - church-net
+    environment:
+      - IDENTITY_URL=http://identity-service:3001
+      - EVENT_URL=http://event-service:3002
+      - ADMIN_URL=http://admin-service:3003
+    depends_on:
+      - identity-service
+      - event-service
+      - admin-service
+
+  # 2. Identity Service
+  identity-service:
+    build: ./identity-service
+    networks:
+      - church-net
+    environment:
+      - JWT_SECRET=rahasia_gereja_123
+
+  # 3. Event Service
+  event-service:
+    build: ./event-service
+    networks:
+      - church-net
+    environment:
+      - JWT_SECRET=rahasia_gereja_123
+
+  # 4. Admin Service
+  admin-service:
+    build: ./admin-service
+    networks:
+      - church-net
+    environment:
+      - JWT_SECRET=rahasia_gereja_123
+      # Di Docker, kita memanggil nama service, bukan localhost!
+      - IDENTITY_URL=http://identity-service:3001
+      - NOTIFICATION_URL=http://notification-service:3004
+
+  # 5. Notification Service
+  notification-service:
+    build: ./notification-service
+    networks:
+      - church-net
+
+# Mendefinisikan jaringan agar container bisa saling ngobrol
+networks:
+  church-net:
+    driver: bridge
